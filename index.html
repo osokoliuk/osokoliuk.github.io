@@ -45,7 +45,7 @@
       overflow-x: hidden;
     }
 
-    /* Typography helpers inspired by Lynx Observatory ... */
+    /* Typography helpers inspired by Lynx Observatory */
     .display-title {
       font-family: "Montserrat", sans-serif;
       font-weight: 300;
@@ -1246,45 +1246,35 @@
       ctx.lineTo(w * 0.5 - 12, h * 0.42 + 12);
       ctx.stroke();
     }
+	function renderCards() {
+	  const grid = document.getElementById("cards-grid");
+	  if (!grid) return;
 
-    function renderCards() {
-      const grid = document.getElementById("cards-grid");
-      grid.innerHTML = "";
-      for (let i = 0; i < 4; i++) {
-        const item = items[(offset + i) % items.length];
-        const card = document.createElement("article");
-        card.className = "project-card";
-        card.onclick = () => openModal(item.title, item.summary, item.detail);
+	  grid.innerHTML = "";
 
-        const frame = document.createElement("div");
-        frame.className = "poster-frame";
-        const c = document.createElement("canvas");
-        drawPoster(c, item.style);
-        frame.appendChild(c);
+	  for (let i = 0; i < 4; i++) {
+		const item = items[(offset + i) % items.length];
 
-        const t = document.createElement("h3");
-        t.className = "project-title";
-        t.textContent = item.title;
+		const card = document.createElement("div");
+		card.className = "featured-card";
 
-        const d = document.createElement("div");
-        d.className = "mono-tag project-date";
-        d.textContent = item.date;
+		const canvas = document.createElement("canvas");
+		drawPoster(canvas, item.style);
 
-        card.appendChild(frame);
-        card.appendChild(t);
-        card.appendChild(d);
-        grid.appendChild(card);
-      }
-    }
+		const content = document.createElement("div");
+		content.className = "featured-card-content";
+		content.innerHTML = `
+		  <div class="mono-tag">${item.date}</div>
+		  <h3>${item.title}</h3>
+		  <p>${item.summary}</p>
+		  <p>${item.detail}</p>
+		`;
 
-    document.getElementById("prev-slide").addEventListener("click", () => {
-      offset = (offset - 1 + items.length) % items.length;
-      renderCards();
-    });
-    document.getElementById("next-slide").addEventListener("click", () => {
-      offset = (offset + 1) % items.length;
-      renderCards();
-    });
+		card.appendChild(canvas);
+		card.appendChild(content);
+		grid.appendChild(card);
+	  }
+	}
 
     // Radial dispersion rays
     function renderRays() {
@@ -1442,24 +1432,46 @@
       {"year": "2021", "cat": "compact", "title": "On the existence and stability of traversable wormhole solutions in modified theories of gravity", "authors": "O. Sokoliuk, A. Baransky - Eur. Phys. J. C 81, 781", "url": "https://ui.adsabs.harvard.edu/search/q=doi%3A%2210.1140%2Fepjc%2Fs10052-021-09560-4%22"}
     ];
 
-    function renderPubs(filter = "all") {
-      const container = document.getElementById("pub-list");
-      container.innerHTML = "";
-      const list = filter === "all" ? pubs : pubs.filter((p) => p.cat === filter);
-      list.forEach((pub) => {
-        const row = document.createElement("div");
-        row.className = "pub-row";
-        row.innerHTML = `
-          <div class="mono-tag pub-year">${pub.year}</div>
-          <div>
-            <div class="pub-title">${pub.title}</div>
-            <div class="pub-authors">${pub.authors}</div>
-          </div>
-          <div><a class="ghost-btn ghost-btn-sm" target="_blank" rel="noopener" href="${pub.url}"' + pub.title + '"')}">NASA ADS</a></div>
-        `;
-        container.appendChild(row);
-      });
-    }
+
+	function renderPubs(filter = "all") {
+	  const container = document.getElementById("pub-list");
+
+	  if (!container) return;
+
+	  container.innerHTML = "";
+
+	  const list = filter === "all"
+		? pubs
+		: pubs.filter((p) => p.cat === filter);
+
+	  list.forEach((pub) => {
+		const row = document.createElement("div");
+		row.className = "pub-row";
+
+		row.innerHTML = `
+		  <div class="mono-tag pub-year">${pub.year}</div>
+
+		  <div>
+			<div class="pub-title">${pub.title}</div>
+			<div class="pub-authors">${pub.authors}</div>
+		  </div>
+
+		  <div>
+			<a
+			  class="ghost-btn ghost-btn-sm"
+			  target="_blank"
+			  rel="noopener noreferrer"
+			  href="${pub.url}"
+			>
+			  NASA ADS
+			</a>
+		  </div>
+		`;
+
+		container.appendChild(row);
+	  });
+	}
+
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1534,6 +1546,7 @@
     renderRays();
     renderRadar();
     renderPubs();
+
     window.addEventListener("resize", drawHero);
   </script>
 </body>
